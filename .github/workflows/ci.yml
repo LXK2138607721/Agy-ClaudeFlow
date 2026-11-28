@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            node-version: '22'
+          - os: ubuntu-24.04
+            node-version: '24'
+          - os: macos-latest
+            node-version: '24'
+          - os: windows-latest
+            node-version: '24'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
+      - name: Install dev dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate source root
+        run: >-
+          node -e "import('./install.mjs').then((m) => {
+            const r = m.validateSourceRoot();
+            console.log(JSON.stringify(r, null, 2));
+            if (!r.ok) process.exit(1);
+          })"
+      - name: Run full test suite
+        run: npm test

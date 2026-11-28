@@ -1,0 +1,48 @@
+name: Linux symlink regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agents-md-symlink:
+    name: AGENTS.md symlink preservation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run the installer symlink regression
+        shell: sh
+        run: |
+          set -eu
+          report="$RUNNER_TEMP/agy-claudeflow-symlink.tap"
+          test_pattern='preserves an AGENTS[.]md file symlink and its target mode$'
+          status=0
+          node --test --test-reporter=tap \
+            --test-name-pattern "$test_pattern" \
+            test/audit-regressions.test.mjs > "$report" 2>&1 || status=$?
+          cat "$report"
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          if ! grep -Eq "^ok 1 - .*$test_pattern" "$report"; then
+            echo "::error::The AGENTS.md symlink subtest did not pass"
+            exit 1
+          fi
+          for result in '# tests 1' '# pass 1' '# fail 0' '# skipped 0'; do
+            if ! grep -Fxq "$result" "$report"; then
+              echo "::error::Expected exactly one passing symlink regression with no skips (missing $result)"
+              exit 1
+            fi
+          done

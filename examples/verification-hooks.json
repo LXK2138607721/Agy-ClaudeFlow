@@ -1,0 +1,12 @@
+{
+  "agy-claudeflow-verification": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node \"ABSOLUTE_PATH_TO_AGY_CLAUDEFLOW/examples/verification-stop.mjs\" \"ABSOLUTE_WORKSPACE_PATH\" --test test/ui.test.mjs",
+        "timeout": 60
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-claudeflow-workflow",
+  "displayName": "Agy-ClaudeFlow Workflow",
+  "version": "1.0.0",
+  "description": "Milestone-based progress, accurate checklists, and evidence-based delivery for coding work.",
+  "suggestedPrompts": [
+    "Reproduce this regression, fix it, and show the check that proves it.",
+    "Verify the current implementation against my acceptance criteria and record the evidence."
+  ]
+}
